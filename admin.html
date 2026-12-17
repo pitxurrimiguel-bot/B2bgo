@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>b2bGo · Panel</title>
+<style>
+:root{color-scheme:light dark;--g:#00463c;--coral:#ff6f59;--bg:light-dark(#f4f8f6,#0c1513);--card:light-dark(#fff,#13201d);--ink:light-dark(#10201c,#e8efec);--mut:light-dark(#4d5f5a,#a5b6b1);--line:light-dark(#dfe7e4,#22332f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:20px}header b span{color:#c8ef8f}header button{margin-left:auto}
+main{max-width:1000px;margin:0 auto;padding:16px}
+button,input,select,textarea{font:16px system-ui,sans-serif;min-height:44px;border-radius:10px}
+input,select,textarea{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;width:100%}
+button{border:0;padding:0 16px;background:var(--g);color:#fff;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px var(--line)}
+header button.sec{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tabs button[aria-pressed=false]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:17px}.mut{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:#e6f5c8;color:#0d2a22;margin-right:6px}
+.tag.v{background:#ffe1db;color:#5a1408}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.row>*{flex:1 1 160px}
+.ck{display:flex;gap:8px;align-items:center}.ck input{width:22px;min-height:22px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi div{background:var(--g);color:#fff;border-radius:12px;padding:12px}.kpi b{display:block;font-size:26px;color:#c8ef8f}
+#msg{min-height:1.4em;font-weight:600}
+@media(max-width:600px){.grid,.kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid .full{grid-column:1/-1}}
+.full{grid-column:1/-1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>b2b<span>Go</span> · Panel</b><button class="sec" id="salir" hidden>Salir</button></header>
+<main>
+  <form id="login" class="card" style="max-width:420px;margin:40px auto">
+    <h3>Entrar</h3><p class="mut">Usa tu email y contraseña de la cuenta de Supabase (la misma de Oficio en Orden).</p>
+    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <label style="margin-top:10px">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+    <div class="row"><button type="submit">Entrar</button></div>
+    <p id="lmsg" class="mut"></p>
+  </form>
+
+  <section id="app" hidden>
+    <div class="kpi" id="kpi"></div>
+    <div class="tabs"><button id="t1" aria-pressed="true">Solicitudes</button><button id="t2" aria-pressed="false">Máquinas</button></div>
+    <p id="msg" role="status"></p>
+
+    <div id="vSol">
+      <div class="row" style="margin:0 0 12px"><select id="fEstado"><option value="">Todos los estados</option></select><select id="fTipo"><option value="">Todos los tipos</option><option value="vender">Vender</option><option value="buscar">Buscar</option><option value="interes">Interés en máquina</option></select></div>
+      <div id="lSol"></div>
+    </div>
+
+    <div id="vMaq" hidden>
+      <form id="fm" class="card">
+        <h3 id="fmT">Nueva máquina</h3>
+        <div class="grid">
+          <label class="full">Título<input id="m_titulo" required placeholder="Etiquetadora autoadhesiva 2 cabezales"></label>
+          <label>Categoría<select id="m_categoria" required></select></label>
+          <label>Provincia<input id="m_provincia"></label>
+          <label>Marca<input id="m_marca"></label><label>Modelo<input id="m_modelo"></label>
+          <label>Año<input id="m_anio" type="number" inputmode="numeric"></label>
+          <label>Precio (€)<input id="m_precio" type="number" inputmode="numeric"></label>
+          <label class="full">Estado del equipo<input id="m_estado_equipo" placeholder="Funcionando, desmontada, a revisar…"></label>
+          <label class="full">Descripción<textarea id="m_descripcion"></textarea></label>
+          <label>Fecha de inspección<input id="m_inspeccion_fecha" type="date"></label>
+          <label class="full">Resumen de inspección (se ve en la web)<textarea id="m_inspeccion_resumen" placeholder="Probada 15 min en marcha, vídeo disponible. Rodillo a cambiar."></textarea></label>
+          <label class="ck"><input id="m_precio_a_consultar" type="checkbox">Precio a consultar</label>
+          <label class="ck"><input id="m_publicada" type="checkbox">Publicada en la web</label>
+          <label class="ck"><input id="m_vendida" type="checkbox">Vendida</label>
+        </div>
+        <div class="row"><button type="submit">Guardar</button><button type="button" class="sec" id="mNueva">Vaciar</button></div>
+      </form>
+      <div id="lMaq"></div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const sb=supabase.createClient('https://oqfvieaiqoxwdcdpysyj.supabase.co','sb_publishable_lg_ICnhPvc0u6hHOIx5xxg_P5-RrvVW');
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ESTADOS=['nueva','contactada','visita','encargo','publicada','vendida','descartada'];
+const CATS=['Envasado y encajado','Etiquetado','Llenado y dosificación','Cerradoras y taponadoras','Paletizado','Transporte y cintas','Procesado de alimentos','Recambios','Otra'];
+const TIPO={vender:'Vender',buscar:'Busca',interes:'Interés en máquina',tasacion:'Tasación'};
+const F=['titulo','categoria','provincia','marca','modelo','anio','precio','estado_equipo','descripcion','inspeccion_fecha','inspeccion_resumen','precio_a_consultar','publicada','vendida'];
+let sol=[],maq=[],editId=null;
+$('fEstado').innerHTML+=ESTADOS.map(e=>`<option>${e}</option>`).join('');
+$('m_categoria').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+const say=(t,err)=>{$('msg').textContent=t;$('msg').style.color=err?'#c2412d':''};
+
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='Entrando…';
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('lmsg').textContent=error?'No se ha podido entrar: '+error.message:'';if(!error)arranca()});
+$('salir').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+async function arranca(){
+  const {data:{session}}=await sb.auth.getSession();if(!session)return;
+  const {data:ok}=await sb.rpc('b2b_es_admin');
+  if(!ok){$('lmsg').textContent='Esta cuenta no tiene permiso de administración.';return}
+  $('login').hidden=true;$('app').hidden=false;$('salir').hidden=false;carga();
+}
+async function carga(){
+  const [a,b]=await Promise.all([sb.from('b2b_solicitudes').select('*').order('created_at',{ascending:false}),sb.from('b2b_maquinas').select('*').order('created_at',{ascending:false})]);
+  if(a.error||b.error){say('Error al cargar: '+(a.error||b.error).message,1);return}
+  sol=a.data;maq=b.data;pinta();
+}
+function pinta(){
+  const n=sol.filter(s=>s.estado==='nueva').length,enc=sol.filter(s=>s.estado==='encargo').length;
+  $('kpi').innerHTML=[[n,'nuevas'],[sol.filter(s=>s.tipo==='vender').length,'quieren vender'],[sol.filter(s=>s.tipo!=='vender').length,'buscan'],[maq.filter(m=>m.publicada&&!m.vendida).length,'máquinas en web']].map(([v,t])=>`<div><b>${v}</b>${t}</div>`).join('');
+  const fe=$('fEstado').value,ft=$('fTipo').value;
+  const v=sol.filter(s=>(!fe||s.estado===fe)&&(!ft||s.tipo===ft));
+  $('lSol').innerHTML=v.length?v.map(s=>`<div class="card"><span class="tag ${s.tipo==='vender'?'':'v'}">${TIPO[s.tipo]||esc(s.tipo)}</span><span class="mut">${new Date(s.created_at).toLocaleString('es-ES')}</span>
+    <h3>${esc(s.nombre)}${s.empresa?' · '+esc(s.empresa):''}</h3>
+    <div class="mut"><a href="mailto:${esc(s.email)}">${esc(s.email)}</a>${s.telefono?' · <a href="tel:'+esc(s.telefono)+'">'+esc(s.telefono)+'</a>':''}${s.provincia?' · '+esc(s.provincia):''}</div>
+    <p>${[s.categoria,s.equipo,s.anio,s.precio_orientativo!=null?'Espera '+s.precio_orientativo+' €':'',s.presupuesto_max!=null?'Hasta '+s.presupuesto_max+' €':''].filter(Boolean).map(esc).join(' · ')}</p>
+    ${s.descripcion?`<p>${esc(s.descripcion)}</p>`:''}${s.maquina_id?`<p class="mut">Máquina: ${esc((maq.find(m=>m.id===s.maquina_id)||{}).titulo||s.maquina_id)}</p>`:''}
+    <div class="row"><select data-e="${s.id}">${ESTADOS.map(e=>`<option ${e===s.estado?'selected':''}>${e}</option>`).join('')}</select><input data-n="${s.id}" value="${esc(s.notas)}" placeholder="Notas internas"><button data-g="${s.id}">Guardar</button></div></div>`).join(''):'<p class="mut">No hay solicitudes con estos filtros.</p>';
+  $('lMaq').innerHTML=maq.length?maq.map(m=>`<div class="card"><span class="tag ${m.publicada?'':'v'}">${m.vendida?'Vendida':m.publicada?'En la web':'Oculta'}</span><h3>${esc(m.titulo)}</h3><div class="mut">${[m.categoria,m.marca,m.modelo,m.anio,m.precio!=null?m.precio+' €':''].filter(Boolean).map(esc).join(' · ')}</div><div class="row"><button class="sec" data-ed="${m.id}">Editar</button><button class="sec" data-pub="${m.id}">${m.publicada?'Ocultar':'Publicar'}</button></div></div>`).join(''):'<p class="mut">Aún no hay máquinas. Añade la primera con el formulario.</p>';
+}
+$('fEstado').onchange=$('fTipo').onchange=pinta;
+$('lSol').addEventListener('click',async e=>{const id=e.target.dataset.g;if(!id)return;
+  const {error}=await sb.from('b2b_solicitudes').update({estado:document.querySelector(`[data-e="${id}"]`).value,notas:document.querySelector(`[data-n="${id}"]`).value||null}).eq('id',id);
+  say(error?'No se ha guardado: '+error.message:'Guardado.',error);if(!error)carga()});
+function rellena(m){editId=m?.id||null;$('fmT').textContent=m?'Editar máquina':'Nueva máquina';
+  F.forEach(k=>{const el=$('m_'+k);if(el.type==='checkbox')el.checked=!!m?.[k];else el.value=m?.[k]??(k==='categoria'?CATS[0]:'')})}
+$('mNueva').onclick=()=>rellena(null);
+$('lMaq').addEventListener('click',async e=>{const ed=e.target.dataset.ed,pub=e.target.dataset.pub;
+  if(ed){rellena(maq.find(m=>m.id===ed));$('fm').scrollIntoView({behavior:'smooth'})}
+  if(pub){const m=maq.find(x=>x.id===pub);const {error}=await sb.from('b2b_maquinas').update({publicada:!m.publicada}).eq('id',pub);say(error?error.message:'Hecho.',error);if(!error)carga()}});
+$('fm').addEventListener('submit',async e=>{e.preventDefault();const row={};
+  F.forEach(k=>{const el=$('m_'+k);row[k]=el.type==='checkbox'?el.checked:(el.value.trim()===''?null:(el.type==='number'?Number(el.value):el.value.trim()))});
+  const q=editId?sb.from('b2b_maquinas').update(row).eq('id',editId):sb.from('b2b_maquinas').insert(row);
+  const {error}=await q;say(error?'No se ha guardado: '+error.message:'Máquina guardada.',error);if(!error){rellena(null);carga()}});
+const tab=a=>{$('t1').setAttribute('aria-pressed',a);$('t2').setAttribute('aria-pressed',!a);$('vSol').hidden=!a;$('vMaq').hidden=a};
+$('t1').onclick=()=>tab(true);$('t2').onclick=()=>tab(false);
+arranca();
+}
+</script>
+</body>
+</html>

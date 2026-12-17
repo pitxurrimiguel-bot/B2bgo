@@ -13,3 +13,6 @@ Supabase → Table Editor → `b2b_maquinas` → Insert row. Rellena título, ca
 
 ## Despliegue
 Vercel, importando este repositorio. Cada cambio en `main` se publica solo.
+
+## Panel privado
+`/admin.html` (no aparece en Google). Entra con tu email y contraseña de Supabase. Solo los emails de la tabla `b2b_admins` pueden ver y editar datos. Desde ahí cambias el estado de cada solicitud, apuntas notas y das de alta, publicas, ocultas o marcas como vendidas las máquinas.
